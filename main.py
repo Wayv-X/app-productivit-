@@ -1,8 +1,11 @@
+
+import sqlite3
 from datetime import datetime
+from tkinter import messagebox
 
 import customtkinter as ctk
-
 from credits import CreditBank
+from database import Database
 from idle import get_idle_info
 from timer import WorkTimer
 
@@ -16,14 +19,21 @@ IDLE_LIMIT = 600
 class FocusApp(ctk.CTk):
     def __init__(self):
         super().__init__()
+        
         self.timer = WorkTimer()
+        self.database = Database()
         self.credits = CreditBank()
+
+        self.credits.add_work(
+            self.database.get_total_work_seconds()
+        )
+
         self.auto_pause_tick = None
         self.idle_notice = None
         self.idle_corrections = []
         self.idle_error_reported = False
 
-        self.title("FocusApp - V1.2")
+        self.title("FocusApp - V1.3")
         self.geometry("780x660")
         self.minsize(700, 620)
         self.configure(fg_color="#111318")
@@ -166,26 +176,92 @@ class FocusApp(ctk.CTk):
         self.start_button.configure(text="Reprendre", state="normal")
         self.pause_button.configure(state="disabled")
 
+    
     def stop_timer(self):
+
+        was_running = self.timer.running
+        self.timer.pause()
+
+        duration = int(self.timer.get_seconds())
+        mode = self.mode_selector.get()
+
+        # Sauvegarde de la session dans SQLite
+        try:
+            self.database.save_session(
+                mode,
+                duration,
+                self.idle_corrections
+            )
+
+        except sqlite3.Error as error:
+
+            messagebox.showerror(
+                "Erreur de sauvegarde",
+                "Impossible de sauvegarder ta session.\n"
+                "Ton temps de travail est conservé.\n\n"
+                f"Détail : {error}",
+                parent=self
+            )
+
+            if was_running:
+                self.timer.start()
+
+            return
+
+        # Réinitialisation après sauvegarde réussie
         self.auto_pause_tick = None
         self.close_idle_notice()
-        duration = int(self.timer.stop())
-        previous_balance = self.credits.get_available_seconds()
+        self.timer.reset()
+        self.idle_corrections.clear()
+
+        # Calcul des crédits obtenus
+        previous_balance = (
+            self.credits.get_available_seconds()
+        )
+
         self.credits.add_work(duration)
-        new_balance = self.credits.get_available_seconds()
-        earned_seconds = new_balance - previous_balance
+
+        new_balance = (
+            self.credits.get_available_seconds()
+        )
+
+        earned_seconds = (
+            new_balance - previous_balance
+        )
+
         self.update_credits()
-        worked = self.credits.format_duration(duration)
-        earned = self.credits.format_duration(earned_seconds)
+
+        worked = self.credits.format_duration(
+            duration
+        )
+
+        earned = self.credits.format_duration(
+            earned_seconds
+        )
+
         self.status_label.configure(
-            text=f"Session terminée : {worked}\nCrédits obtenus : +{earned}",
+            text=(
+                f"Session sauvegardée : {worked}\n"
+                f"Crédits obtenus : +{earned}"
+            ),
             text_color="#4ADE80"
         )
-        # Les corrections restent en mémoire, comme dans la V1.2.
+
         self.set_mode_locked(False)
-        self.start_button.configure(text="Démarrer", state="normal")
-        self.pause_button.configure(state="disabled")
-        self.stop_button.configure(state="disabled")
+
+        self.start_button.configure(
+            text="Démarrer",
+            state="normal"
+        )
+
+        self.pause_button.configure(
+            state="disabled"
+        )
+
+        self.stop_button.configure(
+            state="disabled"
+        )
+
 
     def check_inactivity(self):
         if self.mode_selector.get() == "Formation":
