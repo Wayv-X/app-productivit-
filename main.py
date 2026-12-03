@@ -13,7 +13,7 @@ ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
 
 # 600 secondes en utilisation normale ; 10 secondes pour les tests.
-IDLE_LIMIT = 600
+IDLE_LIMIT = 10
 
 
 class FocusApp(ctk.CTk):
@@ -33,12 +33,17 @@ class FocusApp(ctk.CTk):
         self.idle_corrections = []
         self.idle_error_reported = False
 
-        self.title("FocusApp - V1.3")
+        self.title("FocusApp - V1.4")
         self.geometry("780x660")
         self.minsize(700, 620)
         self.configure(fg_color="#111318")
 
+        self.session_mode = "Travail classique"
+        self.mode_locked = False
+        self.mode_buttons = {}
+
         self.create_interface()
+        self.update_credits()
         self.update_timer()
 
     def create_interface(self):
@@ -78,21 +83,65 @@ class FocusApp(ctk.CTk):
             credit_frame, text="TRAVAIL CUMULÉ",
             text_color="#9CA3AF", font=("Segoe UI", 12)
         ).grid(row=0, column=1, pady=(12, 0))
-        self.total_work_label = ctk.CTkLabel(
-            credit_frame, text=self.credits.get_formatted_work(),
-            text_color="#818CF8", font=("Consolas", 28, "bold")
+        self.daily_work_label = ctk.CTkLabel(
+            credit_frame,
+            text="00:00:00",
+            text_color="#818CF8",
+            font=("Consolas", 28, "bold")
         )
-        self.total_work_label.grid(row=1, column=1, pady=(0, 12))
+        self.daily_work_label.grid(
+            row=1, column=1, pady=(0, 12)
+        )
 
         # Sélection du type de session
-        self.mode_selector = ctk.CTkSegmentedButton(
-            self, values=["Travail classique", "Formation"],
-            command=self.change_mode, selected_color="#4F46E5",
-            selected_hover_color="#4338CA", font=("Segoe UI", 13),
-            height=36
+        mode_frame = ctk.CTkFrame(
+            self,
+            fg_color="transparent"
         )
-        self.mode_selector.set("Travail classique")
-        self.mode_selector.pack(padx=30, pady=(10, 5), fill="x")
+
+        mode_frame.pack(
+            padx=30,
+            pady=(10, 5),
+            fill="x"
+        )
+
+        for column, mode in enumerate([
+            "Travail classique",
+            "Formation"
+        ]):
+
+            mode_frame.grid_columnconfigure(
+                column,
+                weight=1
+            )
+
+            selected = mode == self.session_mode
+
+            button = ctk.CTkButton(
+                mode_frame,
+                text=mode,
+                height=36,
+                font=("Segoe UI", 13),
+                fg_color=(
+                    "#4F46E5" if selected else "#374151"
+                ),
+                hover_color=(
+                    "#4338CA" if selected else "#4B5563"
+                ),
+                text_color="#FFFFFF",
+                text_color_disabled="#9CA3AF",
+                command=lambda m=mode: self.change_mode(m)
+            )
+
+            button.grid(
+                row=0,
+                column=column,
+                padx=3,
+                sticky="ew"
+            )
+
+            self.mode_buttons[mode] = button
+
         self.mode_description = ctk.CTkLabel(
             self, text="Pause automatique après 10 minutes d'inactivité",
             text_color="#9CA3AF", font=("Segoe UI", 12)
@@ -142,23 +191,62 @@ class FocusApp(ctk.CTk):
             text_color="#9CA3AF", font=("Segoe UI", 12)
         ).pack(pady=(0, 15))
 
+    
     def change_mode(self, mode):
-        if mode == "Formation":
-            description = "Mode formation : détection d'inactivité désactivée"
-        else:
-            description = "Pause automatique après 10 minutes d'inactivité"
-        self.mode_description.configure(text=description)
 
+        if self.mode_locked:
+            return
+
+        self.session_mode = mode
+
+        for name, button in self.mode_buttons.items():
+
+            selected = name == mode
+
+            button.configure(
+                fg_color=(
+                    "#4F46E5" if selected else "#374151"
+                ),
+                hover_color=(
+                    "#4338CA" if selected else "#4B5563"
+                )
+            )
+
+        if mode == "Formation":
+            description = (
+                "Mode formation : "
+                "détection d'inactivité désactivée"
+            )
+        else:
+            description = (
+                "Pause automatique après "
+                "10 minutes d'inactivité"
+            )
+
+        self.mode_description.configure(
+            text=description
+        )
+
+
+    
     def set_mode_locked(self, locked):
-        target_state = "disabled" if locked else "normal"
-        if self.mode_selector.cget("state") != target_state:
-            self.mode_selector.configure(state=target_state)
+
+        if self.mode_locked == locked:
+            return
+
+        self.mode_locked = locked
+
+        state = "disabled" if locked else "normal"
+
+        for button in self.mode_buttons.values():
+            button.configure(state=state)
+
 
     def start_timer(self):
         self.auto_pause_tick = None
         self.timer.start()
         self.set_mode_locked(True)
-        if self.mode_selector.get() == "Formation":
+        if self.session_mode == "Formation":
             status = "Formation en cours"
         else:
             status = "Session de travail en cours"
@@ -183,7 +271,7 @@ class FocusApp(ctk.CTk):
         self.timer.pause()
 
         duration = int(self.timer.get_seconds())
-        mode = self.mode_selector.get()
+        mode = self.session_mode
 
         # Sauvegarde de la session dans SQLite
         try:
@@ -264,7 +352,7 @@ class FocusApp(ctk.CTk):
 
 
     def check_inactivity(self):
-        if self.mode_selector.get() == "Formation":
+        if self.session_mode == "Formation":
             return
         if self.auto_pause_tick is not None:
             return
@@ -360,14 +448,48 @@ class FocusApp(ctk.CTk):
             width=360, fg_color="#374151"
         ).pack(pady=5)
 
-    def update_credits(self):
-        self.credit_label.configure(text=self.credits.get_formatted_balance())
-        self.total_work_label.configure(text=self.credits.get_formatted_work())
+    def refresh_daily_work(self):
 
+        today = datetime.now().date()
+
+        daily_seconds = (
+            self.database.get_daily_work_seconds(today)
+        )
+
+        daily_goal = 60 if today.weekday() >= 5 else 20
+
+        self.daily_work_label.configure(
+            text=self.credits.format_duration(daily_seconds)
+        )
+
+        self.daily_goal_label.configure(
+            text=f"Objectif quotidien : {daily_goal} minutes"
+        )
+
+        self.daily_work_date = today
+
+    def update_credits(self):
+
+        self.credit_label.configure(
+            text=self.credits.get_formatted_balance()
+        )
+
+        self.refresh_daily_work()
+
+    
     def update_timer(self):
+
         self.check_inactivity()
-        self.timer_label.configure(text=self.timer.get_formatted_time())
+
+        if datetime.now().date() != self.daily_work_date:
+            self.refresh_daily_work()
+
+        self.timer_label.configure(
+            text=self.timer.get_formatted_time()
+        )
+
         self.after(200, self.update_timer)
+
 
 
 if __name__ == "__main__":

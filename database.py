@@ -70,3 +70,19 @@ class Database:
                 FROM work_sessions
             """).fetchone()
             return result[0]
+
+    
+    def get_daily_work_seconds(self, day):
+
+        with closing(self.connect()) as conn:
+
+            result = conn.execute("""
+                SELECT COALESCE(
+                    SUM(duration_seconds), 0
+                )
+                FROM work_sessions
+                WHERE substr(ended_at, 1, 10) = ?
+            """, (day.isoformat(),)).fetchone()
+
+            return result[0]
+
