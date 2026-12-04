@@ -1,0 +1,828 @@
+# FOCUSAPP — Cahier des charges global et vision finale
+
+## 1. Présentation du projet
+
+**Nom :** FocusApp  
+**Plateforme :** PC Windows  
+**Destination :** usage personnel exclusivement  
+**Langue :** français  
+**Budget :** développement gratuit autant que possible, avec éventuellement des frais d'API dans les versions avancées.
+
+FocusApp est une application de gestion du temps d'écran, de productivité et de discipline personnelle entièrement adaptée à mes besoins.
+
+Mon objectif est de devenir financièrement indépendant à 26 ans. Je souhaite donc limiter mes distractions numériques, développer mes compétences et avancer régulièrement sur mes projets entrepreneuriaux.
+
+L'objectif n'est pas de supprimer le divertissement, mais de trouver un équilibre entre travail, discipline et détente.
+
+L'application doit me protéger contre mes décisions impulsives tout en me laissant entièrement autonome.
+
+## 2. Règles fondamentales
+
+| Paramètre | Valeur |
+|---|---|
+| Fin des restrictions | 21 h |
+| Travail minimum en semaine | 20 min par jour |
+| Travail minimum le week-end | 60 min par jour |
+| Ratio travail/détente | 3:1 |
+| Délai d'inactivité | 10 minutes |
+| Délai de modification des restrictions | 48 heures |
+| Conservation des crédits | Sans expiration |
+| Contrôle parental ou externe | Aucun |
+
+Ces règles doivent pouvoir évoluer, mais leur assouplissement doit être protégé contre les décisions impulsives.
+
+## 3. Activités considérées comme du travail
+
+Seules les activités qui me rapprochent de mes objectifs entrepreneuriaux et professionnels doivent être comptabilisées.
+
+### Activités comptabilisées
+
+- Mes projets entrepreneuriaux.
+- Mon travail professionnel pour Nolyve.
+- La création de sites Internet.
+- L'apprentissage du développement web.
+- Les formations sur les API, l'intelligence artificielle et les automatisations.
+- L'apprentissage de la vente, du marketing et de la prospection.
+- Le développement de FocusApp.
+- Les autres formations directement liées à mes objectifs professionnels.
+
+### Activités non comptabilisées
+
+- Les devoirs scolaires.
+- La lecture personnelle, même lorsqu'il s'agit de livres sur l'économie.
+- La musculation.
+- Le sport.
+- Les obligations quotidiennes.
+- Le divertissement.
+
+Ces activités peuvent néanmoins constituer des justifications légitimes lorsqu'elles m'empêchent d'atteindre mon quota quotidien.
+
+## 4. Interface graphique
+
+Je souhaite obtenir une véritable application Windows professionnelle, moderne, fluide et agréable à utiliser.
+
+L'interface finale devra notamment contenir :
+
+- Un tableau de bord.
+- Le temps de détente disponible.
+- Le temps de travail effectué aujourd'hui.
+- Un chronomètre de travail.
+- L'objectif quotidien et sa progression.
+- Le nombre de flammes consécutives.
+- Le mode actuellement actif.
+- Les applications bloquées.
+- Les statistiques.
+- L'historique des sessions.
+- Les paramètres.
+- Les demandes de modification en attente.
+- Les exceptions et leurs justifications.
+- Un espace dédié au coach IA.
+
+Je ne souhaite pas afficher le temps de travail cumulé depuis la création de l'application sur le tableau de bord principal. Cette donnée doit néanmoins rester enregistrée dans SQLite et être accessible dans les statistiques.
+
+Les animations doivent être fluides et aucun changement d'état des boutons ne doit provoquer de clignotement indésirable.
+
+L'interface actuelle utilise CustomTkinter, mais cette technologie peut évoluer si une meilleure solution est justifiée.
+
+## 5. Chronomètre de travail
+
+Le chronomètre doit permettre de :
+
+- Démarrer une session.
+- Mettre en pause.
+- Reprendre.
+- Terminer.
+- Continuer à fonctionner lorsque la fenêtre est minimisée.
+- Enregistrer le temps réellement travaillé.
+- Alimenter la banque de crédits.
+
+Le chronomètre possède deux types de sessions.
+
+### 5.1. Travail classique
+
+Destiné au développement, à la création de sites, à la prospection et aux autres activités nécessitant généralement l'utilisation du clavier ou de la souris.
+
+Après 10 minutes d'inactivité :
+
+1. Le chronomètre se met automatiquement en pause.
+2. Les 10 minutes d'inactivité sont retirées.
+3. Une notification apparaît en bas à droite de l'écran.
+4. Le chronomètre reste en pause jusqu'à ma réponse.
+
+Exemple de notification humoristique :
+
+« T'es toujours en train de bosser ou t'es parti conquérir le canapé ? »
+
+Deux réponses sont possibles.
+
+**Je travaillais :**
+
+- Je dois rédiger une justification.
+- Les minutes retirées sont récupérées.
+- La justification est enregistrée.
+- Le chronomètre reprend.
+
+**J'étais en pause :**
+
+- Les minutes restent déduites.
+- Le chronomètre reprend.
+
+Si je ferme la notification avec la croix, cela équivaut à confirmer que j'étais en pause.
+
+Important : le chronomètre ne doit pas reprendre lorsque je bouge ma souris ou lorsque je rédige ma justification. Il doit attendre ma réponse.
+
+Une justification vide doit être refusée.
+
+Le bouton Reprendre doit être désactivé tant que la notification est ouverte.
+
+Si je termine complètement la session, la notification doit disparaître sans relancer le chronomètre.
+
+Cette fonctionnalité repose sur la confiance. Il n'est pas nécessaire d'utiliser une IA pour vérifier mes justifications d'inactivité dans les premières versions.
+
+### 5.2. Mode formation
+
+Ce mode est destiné aux formations vidéo, à la prise de notes sur papier et aux activités professionnelles ne nécessitant pas d'interaction régulière avec l'ordinateur.
+
+- La détection d'inactivité est désactivée.
+- Le chronomètre fonctionne normalement.
+- Les pauses restent manuelles.
+- Les crédits sont calculés normalement.
+
+Le choix entre Travail classique et Formation doit rester verrouillé pendant une session, y compris pendant une pause.
+
+## 6. Banque de crédits
+
+Le principe fondamental est le suivant :
+
+**3 minutes de travail = 1 minute de détente.**
+
+| Travail effectué | Détente obtenue |
+|---|---|
+| 20 minutes | 6 min 40 s |
+| 1 heure | 20 minutes |
+| 3 heures | 1 heure |
+| 6 heures | 2 heures |
+| 18 heures | 6 heures |
+
+Les crédits doivent :
+
+- S'accumuler pendant toute la semaine.
+- Être conservés après fermeture ou redémarrage du PC.
+- Être conservés d'une semaine à l'autre.
+- Ne pas expirer.
+- Ne pas disparaître lorsque je perds mes flammes.
+- Être utilisables avant 21 h le week-end.
+- Ne pas être consommés après 21 h.
+
+Les calculs doivent éviter les pertes liées aux arrondis.
+
+Le temps de travail historique doit être conservé indépendamment du solde disponible lorsque nous intégrerons les dépenses de crédits.
+
+Il ne doit pas être possible de gagner des crédits de travail et de dépenser des crédits de détente simultanément.
+
+## 7. Les trois modes principaux de FocusApp
+
+### 7.1. Mode productivité
+
+Mode actif par défaut pendant les périodes de restriction.
+
+- Blocage des applications de divertissement.
+- Filtrage intelligent de YouTube lorsque l'extension sera disponible.
+- Accès normal aux logiciels professionnels.
+- Possibilité de travailler et d'accumuler des crédits.
+- Suivi de l'objectif quotidien.
+
+### 7.2. Mode détente
+
+Accessible :
+
+- Gratuitement après 21 h.
+- Avant 21 h le week-end en utilisant les crédits accumulés.
+
+Toutes les applications de divertissement deviennent accessibles et le filtre YouTube est désactivé.
+
+Après 21 h, aucun crédit ne doit être consommé.
+
+### 7.3. Mode exception
+
+Ce mode permet de suspendre exceptionnellement les restrictions sans consommer de crédits.
+
+Exemples :
+
+- Un ami vient chez moi.
+- Un événement particulier est organisé.
+- Un imprévu personnel survient.
+
+Le fonctionnement souhaité est le suivant :
+
+1. Je demande une exception.
+2. Je rédige une justification obligatoire.
+3. L'IA analyse cette justification lorsqu'elle est disponible.
+4. Elle donne son avis.
+5. Je choisis une durée déterminée ou indéterminée.
+6. L'exception est enregistrée.
+7. Une éventuelle mission de rattrapage est proposée pour conserver mes flammes.
+
+Je dois toujours conserver la possibilité de forcer une exception, même si l'IA considère ma justification comme insuffisante. Cependant, une exception injustifiée peut entraîner la perte de ma série de flammes.
+
+Je ne souhaite pas dépendre de mes parents ou d'une autre personne pour débloquer mon ordinateur.
+
+## 8. Blocage des applications Windows
+
+Je dois pouvoir sélectionner moi-même les applications qui me font perdre du temps.
+
+Exemples :
+
+- Netflix.
+- Steam.
+- Jeux vidéo.
+- Discord, si je décide de le considérer comme une distraction.
+- Autres logiciels de divertissement.
+
+FocusApp doit détecter lorsqu'une application bloquée est lancée et empêcher son utilisation pendant le mode productivité.
+
+Si je possède des crédits et que leur utilisation est autorisée, une notification doit me proposer de passer en mode détente.
+
+Exemple :
+
+« Tu disposes de 2 heures de détente. Souhaites-tu débloquer tes applications ? »
+
+Si j'accepte, toutes mes applications de divertissement deviennent accessibles.
+
+Les processus Windows essentiels, les logiciels nécessaires au fonctionnement du PC et les outils professionnels ne doivent pas être bloqués accidentellement.
+
+## 9. Consommation des crédits de détente
+
+C'est une fonctionnalité particulièrement importante.
+
+Les crédits doivent être consommés tant qu'au moins une application ou un onglet de divertissement concerné est ouvert.
+
+Même si une application se trouve en arrière-plan, elle doit continuer à consommer des crédits tant qu'elle n'est pas réellement fermée.
+
+Exemples :
+
+- Netflix ouvert : consommation.
+- Netflix minimisé : consommation.
+- Netflix et un jeu vidéo ouverts simultanément : consommation normale, non multipliée.
+- Netflix fermé, mais jeu vidéo encore ouvert : consommation.
+- Toutes les applications de divertissement fermées : arrêt de la consommation.
+
+Si je retourne sur un logiciel professionnel alors qu'une application de divertissement reste ouverte, une notification doit me prévenir.
+
+Exemple :
+
+« Attention, Netflix tourne encore. Tu dépenses tes crédits pour rien ! »
+
+Lorsque je ferme la dernière application de divertissement, une notification doit apparaître :
+
+« Alors, fini les vacances ? »
+
+**Si je réponds oui :**
+
+- Les applications sont à nouveau bloquées.
+- Le mode productivité est réactivé.
+- Les crédits restants sont conservés.
+
+**Si je réponds non :**
+
+- Les applications restent accessibles.
+- Aucun crédit n'est consommé tant qu'aucune application de divertissement n'est ouverte.
+- Le décompte reprend lorsque j'en ouvre une.
+
+Lorsque les crédits sont épuisés, les restrictions sont automatiquement réactivées.
+
+Des avertissements peuvent être affichés lorsqu'il reste 10 minutes, 5 minutes et 1 minute.
+
+Il faudra distinguer une application réellement ouverte d'un processus résiduel qui continue de fonctionner en arrière-plan après sa fermeture.
+
+## 10. Système de flammes — Streak
+
+Je souhaite un système de flammes similaire à celui de Duolingo.
+
+Chaque journée réussie augmente ma série d'une flamme.
+
+Pour obtenir ma flamme quotidienne, deux conditions doivent être respectées :
+
+1. Respecter les restrictions.
+2. Atteindre mon quota minimum de travail.
+
+### Quotas
+
+- Du lundi au vendredi : 20 minutes.
+- Samedi et dimanche : 60 minutes par jour.
+
+Ces objectifs sont des minimums de régularité. Je peux évidemment travailler davantage.
+
+### Si le quota n'est pas atteint
+
+FocusApp doit me demander une justification.
+
+**Justification insuffisante :**
+
+Exemple : « J'avais la flemme et j'ai passé trop de temps à regarder YouTube. »
+
+Conséquence : perte de la série.
+
+**Justification valable :**
+
+Exemple : « J'ai dû aller à l'hôpital et je suis rentré trop tard pour travailler. »
+
+L'IA peut conserver provisoirement ma flamme et me proposer une mission raisonnable pour le lendemain.
+
+Si la mission est accomplie, la flamme est définitivement conservée.
+
+En cas de maladie, de fatigue importante ou de véritable urgence, l'IA doit également pouvoir préserver ma série sans imposer de travail supplémentaire.
+
+Les missions de rattrapage ne doivent pas s'accumuler indéfiniment.
+
+Le système doit rester compatible avec ma scolarité, mes entraînements, mon sommeil et ma vie personnelle.
+
+Perdre ma série ne doit jamais supprimer mes crédits, mes statistiques ou mon record historique.
+
+## 11. Protection contre les décisions impulsives
+
+Je veux rester autonome à 100 %, mais je souhaite rendre la modification de mes restrictions suffisamment contraignante pour éviter de les supprimer sur un coup de tête.
+
+### Renforcement des restrictions
+
+Application immédiate.
+
+Exemples :
+
+- Ajouter Netflix aux applications bloquées.
+- Augmenter le quota de travail.
+- Rendre le ratio de récompense plus exigeant.
+
+### Assouplissement des restrictions
+
+Délai obligatoire de 48 heures avec deux justifications.
+
+Exemple : retirer Netflix de la liste des applications bloquées.
+
+**Étape 1 :**
+
+Je demande la modification et rédige une première justification.
+
+**Étape 2 :**
+
+Pendant 48 heures :
+
+- L'ancienne règle reste active.
+- Je peux consulter ma demande.
+- Je peux annuler ma demande.
+
+**Étape 3 :**
+
+Après 48 heures, FocusApp me rappelle ma demande, affiche ma première justification et me demande d'en rédiger une seconde.
+
+**Étape 4 :**
+
+L'IA compare les deux justifications et donne son avis.
+
+**Étape 5 :**
+
+Je confirme ou j'annule définitivement la modification.
+
+Sans confirmation explicite, l'ancienne règle reste active.
+
+Ce système doit également s'appliquer aux changements concernant :
+
+- Les horaires.
+- Les quotas.
+- Le ratio travail/détente.
+- Les applications bloquées.
+- Les restrictions YouTube.
+
+## 12. Protection du code et autonomie
+
+Je souhaite éviter de pouvoir contourner trop facilement les restrictions en modifiant directement le code source.
+
+L'idéal serait de séparer :
+
+- La version de développement, modifiable.
+- La version réellement utilisée sur mon PC.
+
+Il faudra rechercher des solutions raisonnables pour rendre les modifications impulsives plus difficiles.
+
+Cependant :
+
+- Je dois conserver le contrôle de mon ordinateur.
+- Je ne souhaite pas confier un mot de passe à mes parents.
+- Je dois pouvoir désactiver exceptionnellement l'application.
+- Aucune protection ne doit risquer de me faire perdre définitivement l'accès à mon ordinateur.
+
+Je comprends qu'aucune protection logicielle ne sera absolument infranchissable tant que je possède les droits administrateur Windows.
+
+## 13. Coach IA personnalisé
+
+À terme, je souhaite intégrer une API d'intelligence artificielle, probablement celle d'OpenAI.
+
+L'IA doit agir comme un coach personnel qui connaît mes objectifs et analyse mes décisions.
+
+Elle doit pouvoir :
+
+- Analyser mes justifications d'exception.
+- Comparer les justifications espacées de 48 heures.
+- Analyser les raisons pour lesquelles je n'ai pas atteint mes objectifs.
+- Proposer des missions de rattrapage.
+- Détecter mes contradictions.
+- Me rappeler mes objectifs.
+- M'aider à prendre des décisions rationnelles.
+- Adapter ses conseils à mon historique.
+
+### Ton attendu
+
+Je préfère une IA directe, exigeante et capable de me confronter à mes contradictions.
+
+Je ne veux pas d'une IA qui approuve systématiquement mes décisions pour me faire plaisir.
+
+Lorsqu'une justification est mauvaise, elle peut utiliser une phrase qui me pousse à réfléchir.
+
+Exemple :
+
+« Tu veux atteindre ton indépendance financière à 26 ans. Est-ce que supprimer cette restriction parce que tu n'as pas envie de travailler correspond réellement à cet objectif, ou simplement à ton envie du moment ? »
+
+Elle doit néanmoins rester constructive, distinguer la procrastination du repos légitime, ne pas m'humilier et ne pas présenter des conséquences hypothétiques comme des certitudes.
+
+### Mémoire personnelle
+
+L'application devra posséder un profil local contenant notamment :
+
+- Mes objectifs.
+- Mes motivations.
+- Mes contraintes.
+- Mes préférences.
+- Mes règles.
+- Mon historique.
+- Mes habitudes de travail.
+
+L'API OpenAI n'aura pas automatiquement accès à mes conversations ChatGPT ou à la mémoire de ChatGPT. FocusApp devra donc lui fournir le contexte nécessaire.
+
+Les appels API devront être optimisés pour éviter des dépenses inutiles.
+
+## 14. Extension intelligente pour YouTube
+
+Je souhaite créer ultérieurement une extension de navigateur permettant de transformer YouTube en outil de formation pendant les heures de productivité.
+
+Je ne veux pas bloquer complètement YouTube, car je l'utilise également pour apprendre.
+
+### Contenus à autoriser
+
+- Tutoriels de programmation.
+- Développement web.
+- API.
+- Intelligence artificielle.
+- Automatisation avec n8n.
+- Création de chatbots.
+- Marketing.
+- Vente.
+- Entrepreneuriat.
+- Autres contenus réellement utiles à mes objectifs.
+
+### Contenus à bloquer
+
+- Vidéos de jeux vidéo destinées au divertissement.
+- Animés de divertissement.
+- Vlogs.
+- Vidéos humoristiques.
+- Shorts non pertinents.
+- Vidéos de divertissement sans intérêt pédagogique pour mes objectifs.
+
+### Fonctionnement envisagé
+
+L'extension peut analyser :
+
+- Le titre.
+- La description.
+- La chaîne.
+- La transcription, lorsqu'elle est accessible.
+- D'autres métadonnées pertinentes.
+
+L'IA doit déterminer si la vidéo correspond à mes objectifs.
+
+L'extension doit également masquer autant que possible les recommandations de vidéos non pertinentes.
+
+En mode détente ou exception, le filtre doit être complètement désactivé.
+
+L'extension devra communiquer avec FocusApp pour connaître le mode actif et permettre le décompte des crédits lorsque YouTube est utilisé comme divertissement.
+
+La classification ne sera pas fiable à 100 %. Il faudra donc prévoir un mécanisme de correction.
+
+## 15. Statistiques et historique
+
+Je souhaite conserver suffisamment de données pour pouvoir analyser ma progression sur le long terme.
+
+Statistiques envisagées :
+
+- Temps de travail aujourd'hui.
+- Temps de travail par semaine.
+- Temps de travail par mois.
+- Temps de travail depuis la création de l'application.
+- Temps de travail classique.
+- Temps de formation.
+- Temps de divertissement.
+- Crédits gagnés.
+- Crédits dépensés.
+- Solde actuel.
+- Applications de divertissement utilisées.
+- Série de flammes actuelle.
+- Record de flammes.
+- Nombre de journées réussies.
+- Nombre d'exceptions.
+- Historique des justifications.
+- Historique des modifications des restrictions.
+- Missions de rattrapage.
+
+Les données doivent rester locales autant que possible.
+
+## 16. Fonctionnalités avancées facultatives
+
+À terme, je pourrais souhaiter qu'une intelligence artificielle analyse mon écran pour déterminer si je travaille réellement.
+
+Cette fonctionnalité n'est absolument pas prioritaire.
+
+Elle ne devra être développée que si :
+
+- Son coût est raisonnable.
+- Elle présente un véritable intérêt.
+- Les fonctionnalités précédentes sont suffisamment stables.
+- Elle respecte la confidentialité de mes données.
+- Sa complexité est justifiée.
+
+Je souhaite commencer simplement et augmenter progressivement le niveau technique.
+
+Il est possible que je décide qu'une version intermédiaire de FocusApp est déjà suffisamment complète pour mes besoins.
+
+## 17. Architecture technique actuelle
+
+Le projet utilise actuellement :
+
+| Technologie | Fonction |
+|---|---|
+| Python | Langage principal |
+| CustomTkinter | Interface graphique |
+| SQLite | Stockage des données |
+| ctypes | Communication avec Windows |
+| Git | Gestion des versions |
+| GitHub | Sauvegarde distante |
+| Visual Studio Code | Développement |
+| Ruff | Analyse de la qualité du code |
+| Pylance | Analyse du code Python |
+
+Technologies envisagées pour la suite :
+
+- Psutil pour la surveillance des processus.
+- API Windows pour la gestion des applications et fenêtres.
+- JavaScript pour l'extension navigateur.
+- Flask ou un autre mécanisme sécurisé de communication locale.
+- API OpenAI pour le coach et la classification des vidéos.
+- Pytest pour les tests automatisés.
+- PyInstaller pour transformer l'application en véritable exécutable Windows.
+
+Ces choix ne sont pas définitifs. Une technologie peut être remplacée si cela améliore réellement la fiabilité, la sécurité ou la maintenabilité du projet.
+
+## 18. État actuel du développement
+
+### V1.0 — Validée
+
+- Interface graphique.
+- Chronomètre.
+- Démarrage.
+- Pause.
+- Reprise.
+- Fin de session.
+- Fonctionnement lorsque la fenêtre est minimisée.
+
+### V1.1 — Validée
+
+- Détection de l'inactivité.
+- Pause automatique.
+- Retrait du temps d'inactivité.
+- Notification.
+- Récupération du temps avec justification.
+- Chronomètre maintenu en pause pendant la réponse.
+- Gestion correcte de la fermeture des notifications.
+
+### V1.2 — Validée
+
+- Mode formation.
+- Mode travail classique.
+- Verrouillage du choix du mode pendant une session.
+- Banque de crédits.
+- Ratio 3:1.
+- Accumulation des crédits.
+
+Les 16 tests de cette version ont réussi.
+
+La version a également été restaurée après une perte des fichiers locaux et sauvegardée avec Git.
+
+### V1.3 — Fonctionnalités SQLite validées
+
+- Création automatique de la base de données.
+- Sauvegarde des sessions.
+- Enregistrement des modes.
+- Enregistrement des durées.
+- Conservation des crédits après redémarrage.
+- Conservation du travail cumulé.
+- Enregistrement des justifications.
+- Association des justifications aux sessions.
+- Absence de duplication des justifications.
+- Absence de multiplication des crédits après redémarrage.
+
+15 tests sur 16 ont réussi.
+
+Le seul test échoué concernait un léger clignotement graphique du sélecteur lors de son verrouillage et déverrouillage.
+
+### V1.4 — En cours lors du transfert vers Work
+
+Objectifs :
+
+- Remplacer l'affichage du travail cumulé total par le travail effectué aujourd'hui.
+- Conserver le travail total dans SQLite.
+- Corriger le clignotement du sélecteur.
+- Remplacer le CTkSegmentedButton par deux boutons indépendants si nécessaire.
+- Actualiser automatiquement le quota quotidien.
+- Ajouter une barre de progression de l'objectif quotidien.
+- Améliorer la protection contre les fermetures accidentelles.
+- Gérer correctement la mise en veille de Windows.
+- Gérer les sessions traversant minuit.
+- Finaliser les tests de la V1.
+
+Dernière erreur rencontrée avant le passage sur Work :
+
+`AttributeError: '_tkinter.tkapp' object has no attribute 'daily_work_label'`
+
+Cette erreur se produisait au démarrage lors de l'appel à `update_credits()`, qui appelle `refresh_daily_work()`.
+
+Les modifications manuelles du code devenaient trop contraignantes. C'est pour cette raison que j'ai décidé de poursuivre le développement avec Work.
+
+Il faut vérifier l'état réel des fichiers avant de reprendre, car le développement a éventuellement avancé depuis ce récapitulatif.
+
+## 19. Roadmap globale
+
+### V1 — Fondations
+
+- Chronomètre.
+- Interface.
+- Inactivité.
+- Notifications.
+- Formation.
+- Crédits.
+- SQLite.
+- Objectifs quotidiens.
+- Fiabilité générale.
+
+### V2 — Restrictions
+
+- Sélection des applications.
+- Surveillance des logiciels ouverts.
+- Blocage réel.
+- Gestion des horaires.
+- Mode détente.
+- Consommation des crédits.
+- Notifications de divertissement.
+
+### V3 — Discipline
+
+- Flammes.
+- Quotas quotidiens.
+- Statistiques.
+- Historique.
+- Mode exception.
+- Missions de rattrapage.
+
+### V4 — Protection
+
+- Délai de 48 heures.
+- Double justification.
+- Annulation des demandes.
+- Protection des paramètres.
+- Séparation entre développement et version installée.
+- Protection raisonnable contre les contournements.
+
+### V5 — Intelligence artificielle
+
+- Connexion à une API.
+- Coach personnalisé.
+- Profil personnel.
+- Analyse des exceptions.
+- Analyse des justifications.
+- Missions de rattrapage intelligentes.
+- Optimisation des coûts.
+
+### V6 — Extension navigateur
+
+- Communication avec FocusApp.
+- Détection des onglets.
+- Filtrage intelligent de YouTube.
+- Gestion des recommandations.
+- Synchronisation des modes.
+- Consommation des crédits pour le divertissement sur navigateur.
+
+### V7 — Améliorations facultatives
+
+- Analyse intelligente de l'écran.
+- IA locale.
+- Optimisations.
+- Améliorations visuelles.
+- Nouvelles fonctionnalités identifiées lors de l'utilisation réelle.
+
+## 20. Méthode de développement avec ChatGPT Work
+
+Je ne souhaite plus devoir rechercher manuellement chaque ligne de code et copier-coller des dizaines de modifications dans plusieurs fichiers.
+
+Je souhaite que ChatGPT Work réalise directement la majorité du développement.
+
+### Rôle de ChatGPT
+
+- Examiner les fichiers existants avant de les modifier.
+- Concevoir l'architecture.
+- Programmer les fonctionnalités.
+- Modifier directement les fichiers lorsque cela est possible.
+- Corriger les bugs.
+- Tester réellement le code lorsque les outils le permettent.
+- Vérifier les risques de régression.
+- Expliquer les modifications après leur réalisation.
+- Expliquer les notions techniques importantes.
+- Préparer des checklists de tests.
+- Signaler honnêtement les erreurs non résolues.
+- Préserver les données existantes.
+
+### Mon rôle
+
+- Définir les fonctionnalités.
+- Préciser mes attentes.
+- Tester l'application sur mon PC Windows.
+- Signaler les bugs.
+- Proposer des améliorations.
+- Poser des questions techniques.
+- Apprendre progressivement à comprendre et modifier le code.
+- Valider les versions.
+
+Le but est d'apprendre à travailler efficacement avec l'IA, et non de passer plusieurs heures à réécrire manuellement du code que l'IA peut produire rapidement.
+
+Si je pose une question sur une partie du code, je souhaite néanmoins obtenir une véritable explication :
+
+- Comment cela fonctionne.
+- Pourquoi ce code est nécessaire.
+- Pourquoi cette méthode a été choisie.
+- Quelles sont les alternatives.
+- Comment je pourrais modifier moi-même cette fonctionnalité.
+
+## 21. Règles impératives de développement
+
+1. Ne jamais supprimer une fonctionnalité validée sans justification.
+2. Ne pas casser les fonctionnalités précédentes en ajoutant les suivantes.
+3. Ne jamais présenter une fonctionnalité simulée comme opérationnelle.
+4. Effectuer des tests réels lorsque c'est techniquement possible.
+5. Distinguer les tests automatiques des tests Windows que je dois effectuer.
+6. Ne jamais inventer un résultat de test.
+7. Ne jamais supprimer mes données personnelles sans mon autorisation.
+8. Ne pas écraser ma base SQLite lors d'une mise à jour.
+9. Ne jamais exposer mes futures clés API.
+10. Maintenir une architecture claire et évolutive.
+11. Éviter les dépenses inutiles.
+12. Sauvegarder les versions validées avec Git et GitHub.
+13. Ne pas développer toutes les versions simultanément.
+14. M'expliquer les décisions techniques importantes.
+15. Signaler les limitations et les problèmes encore présents.
+16. Respecter les fonctionnalités et règles définies dans ce cahier des charges.
+17. Me permettre de tester chaque version avant de considérer celle-ci comme validée.
+
+## 22. Points restant à définir
+
+Certains détails n'ont pas encore été définitivement décidés :
+
+- L'heure exacte de réactivation nocturne des restrictions.
+- Un éventuel délai d'activation du mode exception.
+- La gestion des flammes lorsque le PC n'est pas utilisé pendant une journée.
+- Les règles précises des missions de rattrapage.
+- Le navigateur ciblé par la future extension.
+- Le budget maximal des API.
+- Le niveau de protection de la version installée.
+- L'identité visuelle définitive.
+- Le démarrage automatique de FocusApp avec Windows.
+- La méthode de sauvegarde indépendante des données SQLite.
+
+Ces points pourront être décidés au moment où leur développement deviendra nécessaire.
+
+## 23. Résultat final attendu
+
+Je souhaite obtenir une véritable application Windows que je puisse utiliser quotidiennement pendant plusieurs années.
+
+Elle doit être :
+
+- Professionnelle.
+- Fiable.
+- Moderne.
+- Fluide.
+- Évolutive.
+- Personnalisée.
+- Économe en ressources.
+- Respectueuse de mes données.
+- Suffisamment difficile à contourner impulsivement.
+- Entièrement sous mon contrôle.
+
+FocusApp ne doit pas simplement être un chronomètre ou un bloqueur d'applications.
+
+Elle doit devenir un véritable système personnel de gestion du temps, de discipline, de motivation et de progression vers mes objectifs entrepreneuriaux.
